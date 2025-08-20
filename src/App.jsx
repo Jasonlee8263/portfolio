@@ -1,12 +1,21 @@
-import React from "react";
+import React, { Suspense } from "react";
 import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
-import About from "./components/About";
-import Technologies from "./components/Technologies";
-import Experience from "./components/Experience";
-import Projects from "./components/Projects";
-import Award from "./components/Award";
-import Contact from "./components/Contact";
+
+// Lazy load components below the fold
+const About = React.lazy(() => import("./components/About"));
+const Technologies = React.lazy(() => import("./components/Technologies"));
+const Experience = React.lazy(() => import("./components/Experience"));
+const Projects = React.lazy(() => import("./components/Projects"));
+const Award = React.lazy(() => import("./components/Award"));
+const Contact = React.lazy(() => import("./components/Contact"));
+
+// Loading component
+const LoadingSpinner = () => (
+  <div className="flex justify-center items-center py-12">
+    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-500"></div>
+  </div>
+);
 
 const App = () => {
   return (
@@ -17,12 +26,24 @@ const App = () => {
       <div className="container mx-auto px-8">
         <Navbar />
         <Hero />
-        <About />
-        <Award/>
-        <Technologies />
-        <Experience />
-        <Projects />
-        <Contact/>
+        <Suspense fallback={<LoadingSpinner />}>
+          <About />
+        </Suspense>
+        <Suspense fallback={<LoadingSpinner />}>
+          <Award />
+        </Suspense>
+        <Suspense fallback={<LoadingSpinner />}>
+          <Technologies />
+        </Suspense>
+        <Suspense fallback={<LoadingSpinner />}>
+          <Experience />
+        </Suspense>
+        <Suspense fallback={<LoadingSpinner />}>
+          <Projects />
+        </Suspense>
+        <Suspense fallback={<LoadingSpinner />}>
+          <Contact />
+        </Suspense>
       </div>
     </div>
   );

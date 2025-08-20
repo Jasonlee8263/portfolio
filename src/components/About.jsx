@@ -1,6 +1,7 @@
 import aboutImg from "../assets/about.jpg";
 import { ABOUT_TEXT } from "../constants";
 import { motion } from "framer-motion";
+import OptimizedImage from "./OptimizedImage";
 const About = () => {
   return (
     <div className="border-b border-neutral-900 pb-4">
@@ -16,7 +17,13 @@ const About = () => {
           className="w-full lg:w-1/2 lg:p-8"
         >
           <div className="flex items-center justify-center">
-            <img className="rounded-2xl max-w-md w-full lg:w-3/4" src={aboutImg} alt="about" />
+            <OptimizedImage
+              src={aboutImg}
+              alt="Jonghyuk Lee about photo"
+              className="rounded-2xl max-w-md w-full lg:w-3/4"
+              width="400"
+              height="400"
+            />
           </div>
         </motion.div>
         <motion.div

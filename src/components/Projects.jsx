@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { PROJECTS } from "../constants";
 import { motion } from "framer-motion";
+import OptimizedImage from "./OptimizedImage";
 
 const Projects = () => {
   const [showAll, setShowAll] = useState(false);
@@ -33,12 +34,13 @@ const Projects = () => {
                 href={project.demoLink}
                 target="_blank"
                 rel="noopener noreferrer"
+                aria-label={`View demo for ${project.title}`}
               >
-                <img
+                <OptimizedImage
                   src={project.image}
-                  width={300}
-                  height={300}
-                  alt={project.title}
+                  width="300"
+                  height="300"
+                  alt={`${project.title} project screenshot`}
                   className="mb-6 rounded hover:opacity-80 transition-opacity duration-300 cursor-pointer"
                 />
               </a>

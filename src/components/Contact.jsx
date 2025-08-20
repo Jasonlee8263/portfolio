@@ -59,7 +59,7 @@ const Contact = () => {
       whileInView={{ opacity: 1, x: 0 }}
       initial={{ opacity: 0, x: -100 }}
       transition={{ duration: 1 }}
-      className="max-w-md mx-auto p-6 bg-neutral-900 text-white rounded-lg shadow-md"
+      className="max-w-md mx-auto p-4 sm:p-6 bg-neutral-900 text-white rounded-lg shadow-md w-full sm:max-w-md"
     >
       <h2 className="text-2xl font-semibold mb-6 text-center">Contact Me</h2>
       <form onSubmit={handleSubmit} className="space-y-4">

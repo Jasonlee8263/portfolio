@@ -14,7 +14,8 @@ const Navbar = () => {
           href="https://www.linkedin.com/in/jason-jonghyuk/"
           target="_blank"
           rel="noopener noreferrer"
-          className="hover:text-white"
+          className="hover:text-white transition-colors duration-200"
+          aria-label="LinkedIn Profile"
         >
           <FaLinkedinIn />
         </a>
@@ -22,7 +23,8 @@ const Navbar = () => {
           href="https://github.com/Jasonlee8263"
           target="_blank"
           rel="noopener noreferrer"
-          className="hover:text-white"
+          className="hover:text-white transition-colors duration-200"
+          aria-label="GitHub Profile"
         >
           <FaGithub />
         </a>

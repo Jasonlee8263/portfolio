@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import { AWARD } from "../constants";
+import OptimizedImage from "./OptimizedImage";
 const Award = () => {
   return (
     <div className="border-b border-neutral-900 pb-4">
@@ -24,12 +25,13 @@ const Award = () => {
                 href={award.link}
                 target="_blank"
                 rel="noopener noreferrer"
+                aria-label={`View details for ${award.title}`}
               >
-                <img
+                <OptimizedImage
                   src={award.image}
-                  width={300}
-                  height={300}
-                  alt={award.title}
+                  width="300"
+                  height="300"
+                  alt={`${award.title} certificate`}
                   className="mb-6 rounded hover:opacity-80 transition-opacity duration-300 cursor-pointer"
                 />
               </a>

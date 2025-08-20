@@ -2,7 +2,8 @@ import { HERO_CONTENT } from "../constants";
 import profilePic from "../assets/profile.jpg";
 import { FiDownload } from "react-icons/fi";
 import { motion } from "framer-motion";
-import resume from "../assets/Resume.pdf"
+import resume from "../assets/Resume.pdf";
+import OptimizedImage from "./OptimizedImage";
 
 const container = (delay) => ({
   hidden: { x: -100, opacity: 0 },
@@ -64,13 +65,19 @@ const Hero = () => {
         </div>
         <div className="w-full lg:w-1/2 lg:p-8">
           <div className="flex justify-center">
-            <motion.img
+            <motion.div
               initial={{ x: 100, opacity: 0 }}
               animate={{ x: 0, opacity: 1 }}
               transition={{ duration: 1, delay: 1.2 }}
-              src={profilePic}
-              alt="Jonghyuk"
-            />
+            >
+              <OptimizedImage
+                src={profilePic}
+                alt="Jonghyuk Lee - Full Stack Developer"
+                className="rounded-lg max-w-md w-full"
+                width="400"
+                height="400"
+              />
+            </motion.div>
           </div>
         </div>
       </div>
