@@ -17,18 +17,40 @@ export const SmoothScroll = ({ children }) => {
     // fixed nav, so no extra offset; "#top" always means the very top of the page.
     const onClick = (e) => {
       const a = e.target.closest?.('a[href^="#"]');
-      if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey) return;
+      if (
+        !a ||
+        e.defaultPrevented ||
+        e.button !== 0 ||
+        e.metaKey ||
+        e.ctrlKey ||
+        e.shiftKey ||
+        e.altKey
+      )
+        return;
       const id = a.getAttribute("href").slice(1);
       const el = id === "top" ? 0 : document.getElementById(id);
       if (el === null) return;
       e.preventDefault();
       lenis.scrollTo(el);
-      history.replaceState(
-        null,
-        "",
-        id === "top" ? location.pathname : `#${id}`,
-      );
+      // Keep normal history (Back returns to the previous section) and the query string.
+      const url =
+        location.pathname + location.search + (id === "top" ? "" : `#${id}`);
+      if (url !== location.pathname + location.search + location.hash)
+        history.pushState(null, "", url);
+      // Move keyboard focus to the destination, as native fragment links do.
+      if (el) {
+        if (!el.hasAttribute("tabindex")) el.setAttribute("tabindex", "-1");
+        el.focus({ preventScroll: true });
+      }
     };
+    // Back/Forward between sections: scroll to the section in the URL.
+    const onPop = () => {
+      const id = decodeURIComponent(location.hash.slice(1));
+      lenis.scrollTo(id ? document.getElementById(id) || 0 : 0, {
+        immediate: true,
+      });
+    };
+    window.addEventListener("popstate", onPop);
     document.addEventListener("click", onClick);
     let raf;
     const loop = (t) => {
@@ -39,6 +61,7 @@ export const SmoothScroll = ({ children }) => {
     return () => {
       cancelAnimationFrame(raf);
       document.removeEventListener("click", onClick);
+      window.removeEventListener("popstate", onPop);
       lenis.destroy();
     };
   }, [velocity]);
@@ -54,7 +77,11 @@ export const Magnetic = ({ children, strength = 0.35, className = "" }) => {
   const x = useSpring(0, { stiffness: 200, damping: 15, mass: 0.4 });
   const y = useSpring(0, { stiffness: 200, damping: 15, mass: 0.4 });
   const onMove = (e) => {
-    if (!window.matchMedia("(pointer: fine)").matches) return;
+    if (
+      !window.matchMedia("(pointer: fine)").matches ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    )
+      return;
     const r = ref.current.getBoundingClientRect();
     x.set((e.clientX - (r.left + r.width / 2)) * strength);
     y.set((e.clientY - (r.top + r.height / 2)) * strength);

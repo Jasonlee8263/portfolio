@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { Component, lazy, Suspense, useEffect, useRef, useState } from "react";
 import {
   motion,
   AnimatePresence,
@@ -9,6 +9,7 @@ import {
   useTransform,
   animate,
   useReducedMotion,
+  MotionConfig,
 } from "framer-motion";
 import {
   FiArrowUpRight,
@@ -45,6 +46,29 @@ import {
 } from "./content";
 
 const HeroGL = lazy(() => import("./fx/HeroGL"));
+
+// The WebGL hero is decoration: if its chunk fails to load, drop it, keep the page.
+class Decoration extends Component {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
+
+const LG = "(min-width: 1024px)";
+const useMedia = (query) => {
+  const [match, setMatch] = useState(() => window.matchMedia(query).matches);
+  useEffect(() => {
+    const m = window.matchMedia(query);
+    const on = () => setMatch(m.matches);
+    m.addEventListener("change", on);
+    return () => m.removeEventListener("change", on);
+  }, [query]);
+  return match;
+};
 
 const NAV = [
   { id: "experience", label: "Experience" },
@@ -177,12 +201,17 @@ const Navbar = () => {
   const [active, setActive] = useState("");
   const [open, setOpen] = useState(false);
   useEffect(() => {
+    // The hero is observed too, so scrolling back to the top clears the pill.
     const io = new IntersectionObserver(
       (entries) =>
-        entries.forEach((e) => e.isIntersecting && setActive(e.target.id)),
+        entries.forEach(
+          (e) =>
+            e.isIntersecting &&
+            setActive(e.target.id === "top" ? "" : e.target.id),
+        ),
       { rootMargin: "-45% 0px -50% 0px" },
     );
-    NAV.forEach((n) => {
+    [{ id: "top" }, ...NAV].forEach((n) => {
       const el = document.getElementById(n.id);
       if (el) io.observe(el);
     });
@@ -274,7 +303,7 @@ const Navbar = () => {
 /* ---------- Hero ---------- */
 
 const SplitName = ({ text, delay = 0 }) => (
-  <span className="inline-block overflow-hidden pb-2 align-bottom">
+  <span aria-hidden className="inline-block overflow-hidden pb-2 align-bottom">
     {text.split("").map((ch, i) => (
       <motion.span
         key={i}
@@ -316,6 +345,7 @@ const Rotator = () => {
 };
 
 const Portrait = () => {
+  const large = useMedia(LG);
   const ref = useRef(null);
   const rx = useMotionValue(0);
   const ry = useMotionValue(0);
@@ -332,13 +362,17 @@ const Portrait = () => {
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: 1.1, ease, delay: 0.5 }}
       style={{ perspective: 800 }}
-      className="relative flex shrink-0 items-center justify-center md:h-[30rem] md:w-[30rem]"
+      className="relative flex shrink-0 items-center justify-center lg:h-[26rem] lg:w-[26rem] xl:h-[30rem] xl:w-[30rem]"
     >
-      <div className="pointer-events-none absolute -inset-16 hidden md:block">
-        <Suspense fallback={null}>
-          <HeroGL />
-        </Suspense>
-      </div>
+      {large && (
+        <div className="pointer-events-none absolute -inset-16">
+          <Decoration>
+            <Suspense fallback={null}>
+              <HeroGL />
+            </Suspense>
+          </Decoration>
+        </div>
+      )}
       <motion.div
         ref={ref}
         onMouseMove={onMove}
@@ -347,7 +381,7 @@ const Portrait = () => {
           ry.set(0);
         }}
         style={{ rotateX: srx, rotateY: sry }}
-        className="relative h-40 w-40 rounded-[2rem] p-[2px] md:h-64 md:w-64"
+        className="relative h-40 w-40 rounded-[2rem] p-[2px] lg:h-56 lg:w-56 xl:h-64 xl:w-64"
       >
         <div className="absolute inset-0 overflow-hidden rounded-[2rem]">
           <div className="absolute left-1/2 top-1/2 h-[180%] w-[180%] -translate-x-1/2 -translate-y-1/2 animate-spin-slow bg-[conic-gradient(from_0deg,#8b7bff,#38e1f5,#ff6fb5,#b8f36a,#8b7bff)]" />
@@ -365,12 +399,17 @@ const Portrait = () => {
   );
 };
 
+const parseStat = (value) => value.match(/^([^\d]*)([\d,.]+)(.*)$/);
+
 const CountUp = ({ value }) => {
-  const match = value.match(/^([^\d]*)([\d,.]+)(.*)$/);
   const ref = useRef(null);
   const inView = useInView(ref, { once: true });
-  const [shown, setShown] = useState(match ? `${match[1]}0${match[3]}` : value);
+  const [shown, setShown] = useState(() => {
+    const m = parseStat(value);
+    return m ? `${m[1]}0${m[3]}` : value;
+  });
   useEffect(() => {
+    const match = parseStat(value);
     if (!match || !inView) return;
     const target = parseFloat(match[2].replace(/,/g, ""));
     const controls = animate(0, target, {
@@ -380,7 +419,7 @@ const CountUp = ({ value }) => {
         setShown(`${match[1]}${Math.round(v).toLocaleString()}${match[3]}`),
     });
     return () => controls.stop();
-  }, [inView]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [inView, value]);
   return <span ref={ref}>{shown}</span>;
 };
 
@@ -389,8 +428,8 @@ const Hero = () => (
     id="top"
     className="relative flex min-h-[100svh] flex-col justify-center pb-16 pt-32"
   >
-    <div className="flex flex-col-reverse items-start gap-12 md:flex-row md:items-center md:justify-between">
-      <div className="max-w-3xl">
+    <div className="flex flex-col-reverse items-start gap-12 lg:flex-row lg:items-center lg:justify-between">
+      <div className="min-w-0 max-w-3xl">
         <motion.p
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
@@ -405,6 +444,7 @@ const Hero = () => (
           {PROFILE.location}
         </motion.p>
         <h1 className="mt-6 font-display text-5xl font-bold leading-[0.95] tracking-tight text-ink sm:text-7xl md:text-8xl">
+          <span className="sr-only">Jonghyuk Lee</span>
           <SplitName text="Jonghyuk" delay={0.1} />
           <br />
           <SplitName text="Lee" delay={0.4} />
@@ -412,6 +452,7 @@ const Hero = () => (
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.9 }}
+            aria-hidden
             className="text-cyan"
           >
             .
@@ -421,7 +462,7 @@ const Hero = () => (
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.9, ease, delay: 0.7 }}
-          className="mt-6 font-display text-2xl font-medium text-body md:text-3xl"
+          className="mt-6 font-display text-2xl font-medium text-body xl:text-3xl"
         >
           {PROFILE.role} who builds <Rotator />
         </motion.p>
@@ -823,7 +864,7 @@ const Hackathons = () => (
       </span>
       <p className="max-w-sm pb-4 text-lg text-body">
         First-place finishes at hackathons across Utah, each built with a team
-        in 12 to 72 hours.
+        under hackathon time limits.
       </p>
     </motion.div>
     <div className="group/list grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -924,6 +965,7 @@ const App = () => {
   const [ready, setReady] = useState(() => {
     try {
       return (
+        Boolean(window.location.hash) ||
         sessionStorage.getItem(SEEN) === "1" ||
         window.matchMedia("(prefers-reduced-motion: reduce)").matches
       );
@@ -939,92 +981,101 @@ const App = () => {
     }
     setReady(true);
   };
+  useEffect(() => {
+    if (!ready || !window.location.hash) return;
+    const el = document.getElementById(
+      decodeURIComponent(window.location.hash.slice(1)),
+    );
+    if (el) requestAnimationFrame(() => el.scrollIntoView());
+  }, [ready]);
   return (
-    <SmoothScroll>
-      <div className="min-h-screen font-sans text-body antialiased">
-        <Backdrop />
-        <Cursor />
-        {!ready && <Preloader onDone={done} />}
-        {ready && (
-          <>
-            <ScrollProgress />
-            <Navbar />
-            <main className="mx-auto max-w-6xl px-6">
-              <Hero />
-              <Marquee />
-              <Section
-                id="experience"
-                index="01"
-                kicker="Where I've worked"
-                title="Experience"
-              >
-                <Experience />
-              </Section>
-              <Section
-                id="projects"
-                index="02"
-                kicker="Things I've shipped"
-                title="Projects"
-              >
-                <Projects />
-                <Archive />
-              </Section>
-              <Section
-                id="hackathons"
-                index="03"
-                kicker="Built under pressure"
-                title="Hackathons"
-              >
-                <Hackathons />
-              </Section>
-              <Section id="skills" index="04" kicker="Toolbox" title="Skills">
-                <Skills />
-              </Section>
-              <Section
-                id="contact"
-                index="05"
-                kicker="Say hello"
-                title="Contact"
-              >
-                <Contact />
-              </Section>
-            </main>
-            <footer className="border-t border-edge">
-              <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-8 text-sm text-muted">
-                <p>
-                  © {new Date().getFullYear()} {PROFILE.name}. Built with React,
-                  Tailwind & Framer Motion.
-                </p>
-                <div className="flex gap-5">
-                  <a
-                    href={PROFILE.github}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="hover:text-ink"
-                  >
-                    GitHub
-                  </a>
-                  <a
-                    href={PROFILE.linkedin}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="hover:text-ink"
-                  >
-                    LinkedIn
-                  </a>
-                  <a
-                    href={`mailto:${PROFILE.email}`}
-                    className="hover:text-ink"
-                  >
-                    Email
-                  </a>
+    <MotionConfig reducedMotion="user">
+      <SmoothScroll>
+        <div className="min-h-screen overflow-x-clip font-sans text-body antialiased">
+          <Backdrop />
+          <Cursor />
+          {!ready && <Preloader onDone={done} />}
+          {ready && (
+            <>
+              <ScrollProgress />
+              <Navbar />
+              <main className="mx-auto max-w-6xl px-6">
+                <Hero />
+                <Marquee />
+                <Section
+                  id="experience"
+                  index="01"
+                  kicker="Where I've worked"
+                  title="Experience"
+                >
+                  <Experience />
+                </Section>
+                <Section
+                  id="projects"
+                  index="02"
+                  kicker="Things I've shipped"
+                  title="Projects"
+                >
+                  <Projects />
+                  <Archive />
+                </Section>
+                <Section
+                  id="hackathons"
+                  index="03"
+                  kicker="Built under pressure"
+                  title="Hackathons"
+                >
+                  <Hackathons />
+                </Section>
+                <Section id="skills" index="04" kicker="Toolbox" title="Skills">
+                  <Skills />
+                </Section>
+                <Section
+                  id="contact"
+                  index="05"
+                  kicker="Say hello"
+                  title="Contact"
+                >
+                  <Contact />
+                </Section>
+              </main>
+              <footer className="border-t border-edge">
+                <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-8 text-sm text-muted">
+                  <p>
+                    © {new Date().getFullYear()} {PROFILE.name}. Built with
+                    React, Tailwind & Framer Motion.
+                  </p>
+                  <div className="flex gap-5">
+                    <a
+                      href={PROFILE.github}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="hover:text-ink"
+                    >
+                      GitHub
+                    </a>
+                    <a
+                      href={PROFILE.linkedin}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="hover:text-ink"
+                    >
+                      LinkedIn
+                    </a>
+                    <a
+                      href={`mailto:${PROFILE.email}`}
+                      className="hover:text-ink"
+                    >
+                      Email
+                    </a>
+                  </div>
                 </div>
-              </div>
-            </footer>
-          </>
-        )}
-      </div>
-    </SmoothScroll>
+              </footer>
+            </>
+          )}
+        </div>
+      </SmoothScroll>
+    </MotionConfig>
   );
 };
 

@@ -113,3 +113,22 @@ html.lenis body {
 .lenis.lenis-stopped {
   overflow: hidden;
 }
+
+/* Print / save as PDF: show everything, including content that reveals on scroll. */
+@media print {
+  * {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+  }
+  .grain,
+  .grid-bg,
+  canvas {
+    display: none !important;
+  }
+}
+
+/* Sections get focus after in-page jumps; no ring around the whole section. */
+[tabindex="-1"]:focus {
+  outline: none;
+}

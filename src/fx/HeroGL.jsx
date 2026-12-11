@@ -63,10 +63,16 @@ const HeroGL = () => {
 
   useEffect(() => {
     const el = mount.current;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduce = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
     let renderer;
     try {
-      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "low-power" });
+      renderer = new THREE.WebGLRenderer({
+        antialias: true,
+        alpha: true,
+        powerPreference: "low-power",
+      });
     } catch {
       return; // no WebGL: the CSS backdrop still carries the hero
     }
@@ -87,17 +93,26 @@ const HeroGL = () => {
       depthWrite: false,
       blending: THREE.AdditiveBlending,
     });
-    const mesh = new THREE.Mesh(new THREE.IcosahedronGeometry(1.55, 28), material);
+    const mesh = new THREE.Mesh(
+      new THREE.IcosahedronGeometry(1.55, 28),
+      material,
+    );
     scene.add(mesh);
 
     const points = new THREE.Points(
       new THREE.IcosahedronGeometry(2.3, 6),
-      new THREE.PointsMaterial({ color: 0x38e1f5, size: 0.012, transparent: true, opacity: 0.5 })
+      new THREE.PointsMaterial({
+        color: 0x38e1f5,
+        size: 0.012,
+        transparent: true,
+        opacity: 0.5,
+      }),
     );
     scene.add(points);
 
     const resize = () => {
       const { width, height } = el.getBoundingClientRect();
+      if (!width || !height) return;
       renderer.setSize(width, height, false);
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
@@ -105,6 +120,20 @@ const HeroGL = () => {
     resize();
     const ro = new ResizeObserver(resize);
     ro.observe(el);
+
+    // Reduced motion: draw one still frame and stop.
+    if (reduce) {
+      renderer.render(scene, camera);
+      return () => {
+        ro.disconnect();
+        mesh.geometry.dispose();
+        material.dispose();
+        points.geometry.dispose();
+        points.material.dispose();
+        renderer.dispose();
+        el.removeChild(renderer.domElement);
+      };
+    }
 
     const target = { x: 0, y: 0, hover: 0 };
     const onMove = (e) => {
@@ -117,25 +146,26 @@ const HeroGL = () => {
     };
     window.addEventListener("pointermove", onMove);
 
-    // Pause rendering while the hero is off screen.
-    let visible = true;
-    const io = new IntersectionObserver(([e]) => (visible = e.isIntersecting));
-    io.observe(el);
-
     const clock = new THREE.Clock();
-    let raf;
+    let raf = 0;
     const tick = () => {
       raf = requestAnimationFrame(tick);
-      if (!visible) return;
       const t = clock.getElapsedTime();
-      uniforms.uTime.value = reduce ? 0 : t;
+      uniforms.uTime.value = t;
       uniforms.uHover.value += (target.hover - uniforms.uHover.value) * 0.06;
-      mesh.rotation.y += ((reduce ? 0 : t * 0.15) + target.x * 0.6 - mesh.rotation.y) * 0.05;
+      mesh.rotation.y += (t * 0.15 + target.x * 0.6 - mesh.rotation.y) * 0.05;
       mesh.rotation.x += (target.y * 0.4 - mesh.rotation.x) * 0.05;
       points.rotation.y = -t * 0.03;
       renderer.render(scene, camera);
     };
-    tick();
+
+    // Run the frame loop only while the hero is on screen.
+    const io = new IntersectionObserver(([e]) => {
+      cancelAnimationFrame(raf);
+      raf = 0;
+      if (e.isIntersecting) tick();
+    });
+    io.observe(el);
 
     return () => {
       cancelAnimationFrame(raf);
@@ -151,7 +181,13 @@ const HeroGL = () => {
     };
   }, []);
 
-  return <div ref={mount} aria-hidden className="absolute inset-0 [&>canvas]:h-full [&>canvas]:w-full" />;
+  return (
+    <div
+      ref={mount}
+      aria-hidden
+      className="absolute inset-0 [&>canvas]:h-full [&>canvas]:w-full"
+    />
+  );
 };
 
 export default HeroGL;
