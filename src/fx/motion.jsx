@@ -11,8 +11,25 @@ export const SmoothScroll = ({ children }) => {
   const velocity = useMotionValue(0);
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const lenis = new Lenis({ lerp: 0.09, anchors: { offset: -80 } });
+    const lenis = new Lenis({ lerp: 0.09 });
     lenis.on("scroll", (l) => velocity.set(l.velocity));
+    // Handle in-page links ourselves: sections already carry scroll-margin for the
+    // fixed nav, so no extra offset; "#top" always means the very top of the page.
+    const onClick = (e) => {
+      const a = e.target.closest?.('a[href^="#"]');
+      if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey) return;
+      const id = a.getAttribute("href").slice(1);
+      const el = id === "top" ? 0 : document.getElementById(id);
+      if (el === null) return;
+      e.preventDefault();
+      lenis.scrollTo(el);
+      history.replaceState(
+        null,
+        "",
+        id === "top" ? location.pathname : `#${id}`,
+      );
+    };
+    document.addEventListener("click", onClick);
     let raf;
     const loop = (t) => {
       lenis.raf(t);
@@ -21,10 +38,13 @@ export const SmoothScroll = ({ children }) => {
     raf = requestAnimationFrame(loop);
     return () => {
       cancelAnimationFrame(raf);
+      document.removeEventListener("click", onClick);
       lenis.destroy();
     };
   }, [velocity]);
-  return <VelocityCtx.Provider value={velocity}>{children}</VelocityCtx.Provider>;
+  return (
+    <VelocityCtx.Provider value={velocity}>{children}</VelocityCtx.Provider>
+  );
 };
 
 /* ---------- Magnetic: element drifts toward the pointer ---------- */
@@ -44,7 +64,13 @@ export const Magnetic = ({ children, strength = 0.35, className = "" }) => {
     y.set(0);
   };
   return (
-    <motion.div ref={ref} onPointerMove={onMove} onPointerLeave={reset} style={{ x, y }} className={`inline-block ${className}`}>
+    <motion.div
+      ref={ref}
+      onPointerMove={onMove}
+      onPointerLeave={reset}
+      style={{ x, y }}
+      className={`inline-block ${className}`}
+    >
       {children}
     </motion.div>
   );
@@ -52,7 +78,12 @@ export const Magnetic = ({ children, strength = 0.35, className = "" }) => {
 
 /* ---------- SplitReveal: words/letters rise into view ---------- */
 
-export const SplitReveal = ({ text, className = "", stagger = 0.03, delay = 0 }) => (
+export const SplitReveal = ({
+  text,
+  className = "",
+  stagger = 0.03,
+  delay = 0,
+}) => (
   <motion.span
     className={`inline-block ${className}`}
     initial="hidden"
@@ -62,14 +93,22 @@ export const SplitReveal = ({ text, className = "", stagger = 0.03, delay = 0 })
     aria-label={text}
   >
     {text.split(" ").map((word, wi) => (
-      <span key={wi} aria-hidden className="inline-block overflow-hidden pb-[0.08em] align-bottom">
+      <span
+        key={wi}
+        aria-hidden
+        className="inline-block overflow-hidden pb-[0.08em] align-bottom"
+      >
         {word.split("").map((ch, ci) => (
           <motion.span
             key={ci}
             className="inline-block"
             variants={{
               hidden: { y: "110%", rotate: 6 },
-              show: { y: 0, rotate: 0, transition: { duration: 0.8, ease: [0.22, 1, 0.36, 1] } },
+              show: {
+                y: 0,
+                rotate: 0,
+                transition: { duration: 0.8, ease: [0.22, 1, 0.36, 1] },
+              },
             }}
           >
             {ch}
@@ -84,7 +123,11 @@ export const SplitReveal = ({ text, className = "", stagger = 0.03, delay = 0 })
 /* ---------- Live local clock ---------- */
 
 const fmt = () =>
-  new Intl.DateTimeFormat("en-US", { timeZone: "America/Denver", hour: "numeric", minute: "2-digit" }).format(new Date());
+  new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/Denver",
+    hour: "numeric",
+    minute: "2-digit",
+  }).format(new Date());
 
 export const LocalClock = () => {
   const [t, setT] = useState(fmt);

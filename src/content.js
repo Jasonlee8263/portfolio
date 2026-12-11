@@ -113,7 +113,7 @@ export const FEATURED = [
   },
   {
     name: "ToppingMate",
-    tagline: "Baby meal planner app",
+    tagline: "Baby meal planner app · launched in Korea",
     icon: toppingmateIcon,
     period: "2026 – Present",
     badges: ["Solo", "350+ users", "223 peak MAU"],

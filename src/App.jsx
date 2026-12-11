@@ -16,6 +16,8 @@ import {
   FiMail,
   FiMapPin,
   FiAward,
+  FiMenu,
+  FiX,
 } from "react-icons/fi";
 import { FaGithub, FaLinkedin, FaApple, FaGooglePlay } from "react-icons/fa";
 import profile from "./assets/profile.jpg";
@@ -173,6 +175,7 @@ const ScrollProgress = () => {
 
 const Navbar = () => {
   const [active, setActive] = useState("");
+  const [open, setOpen] = useState(false);
   useEffect(() => {
     const io = new IntersectionObserver(
       (entries) =>
@@ -229,7 +232,41 @@ const Navbar = () => {
         >
           Resume
         </a>
+        <button
+          type="button"
+          onClick={() => setOpen((v) => !v)}
+          aria-expanded={open}
+          aria-controls="mobile-menu"
+          aria-label={open ? "Close menu" : "Open menu"}
+          className="ml-1 flex h-8 w-8 items-center justify-center rounded-full text-ink transition hover:bg-white/10 md:hidden"
+        >
+          {open ? <FiX /> : <FiMenu />}
+        </button>
       </nav>
+      <AnimatePresence>
+        {open && (
+          <motion.ul
+            id="mobile-menu"
+            initial={{ opacity: 0, y: -8, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -8, scale: 0.98 }}
+            transition={{ duration: 0.2 }}
+            className="absolute left-4 right-4 top-16 rounded-3xl border border-edge bg-void/90 p-2 shadow-2xl backdrop-blur-xl md:hidden"
+          >
+            {NAV.map((n) => (
+              <li key={n.id}>
+                <a
+                  href={`#${n.id}`}
+                  onClick={() => setOpen(false)}
+                  className={`block rounded-2xl px-4 py-3 font-display text-lg ${active === n.id ? "bg-white/10 text-ink" : "text-body"}`}
+                >
+                  {n.label}
+                </a>
+              </li>
+            ))}
+          </motion.ul>
+        )}
+      </AnimatePresence>
     </motion.header>
   );
 };
