@@ -102,10 +102,10 @@ export const FEATURED = [
     description:
       "An interactive storybook where kids steer the story with their voice, in Korean, English, and Spanish.",
     bullets: [
-      "Per-scene **multimodal** pipeline: **LLM** scene text passes moderation and a fail-closed child-safety check, then illustration and narration generate at once (with a backup TTS provider).",
+      "Per-scene **multimodal** pipeline: **LLM** scene text passes moderation and a fail-closed child-safety check, then illustration and narration start generating at once (with a backup TTS provider).",
       "**Speech-to-text** turns kids' spoken answers into the next story choice.",
     ],
-    stack: ["React Native", "Expo", "FastAPI", "Supabase", "OpenAI", "RevenueCat"],
+    stack: ["React Native", "Expo", "FastAPI", "Supabase", "RevenueCat"],
     links: [
       { label: "App Store", href: "https://apps.apple.com/app/id6752371661" },
       { label: "Google Play", href: "https://play.google.com/store/apps/details?id=com.dreamoa.wondertale" },
@@ -120,10 +120,10 @@ export const FEATURED = [
     description:
       "A weekly meal planner for parents starting their baby on solid food.",
     bullets: [
-      "Constraint-based plan engine (no repeats, iron targets, food-pairing rules, allergen introduction order) on a 44-ingredient, 14-allergen knowledge base, covered by **700+** unit tests.",
-      "Apple/Google sign-in, RevenueCat subscriptions with a free trial, PostHog, Sentry, OTA updates, and fastlane store automation.",
+      "Constraint-based weekly meal-plan engine (no repeats, iron targets, allergen introduction order) on a 44-ingredient, 14-allergen knowledge base, covered by **700+** unit tests.",
+      "RevenueCat subscriptions, PostHog, Sentry, and OTA updates.",
     ],
-    stack: ["TypeScript", "React Native", "Expo", "Zustand", "Supabase", "Vitest"],
+    stack: ["TypeScript", "React Native", "Expo", "RevenueCat", "PostHog", "Sentry"],
     links: [
       { label: "App Store", href: "https://apps.apple.com/app/id6790677132" },
       { label: "Google Play", href: "https://play.google.com/store/apps/details?id=com.toppingmate.app" },
@@ -168,7 +168,7 @@ export const PROJECTS = [
     description:
       "A Zillow-style map of student housing with rents and listing details.",
     bullets: [
-      "Built the map search and review pages in **React** with **Google Maps**: markers synced to search filters, listing detail views, and mobile-responsive layouts.",
+      "Built the map search and review pages in **React** with **Google Maps**, with filter-synced markers and mobile layouts.",
     ],
     stack: ["React", "Vite", "Google Maps", "Tailwind CSS"],
     links: [],
