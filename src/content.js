@@ -84,7 +84,7 @@ export const EXPERIENCE = [
         bullets: [
           "Reduced media processing time by **28%** by integrating OpenAI text-to-audio and dubbing APIs, building a video-merging API with **Python** and **FastAPI**, and developing a **REST API** for content delivery and management.",
           "Raised subtitle accuracy by **34%** with a customizable review page in **Next.js** and a subtitle API built on OpenAI audio-to-text.",
-          "Cut API testing costs by **92%** with efficient test functions, end-to-end testing, and critical bug fixes in **Python**.",
+          "Removed API costs from automated tests with a mock environment for paid OpenAI, video, and image generation APIs (**Python**).",
         ],
       },
     ],
